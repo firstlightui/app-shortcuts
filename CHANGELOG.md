@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Requires `nativephp/mobile` ^4.9. Actions now boot and run PHP through NativePHP's own `runArtisan()` for work without a screen, on both platforms, instead of the plugin's copy of that boot.
+- iOS: an action runs straight away on a fresh install that has never been opened, after an over-the-air update and in a debug build, instead of being queued until the app opens.
 - Android: the spinner a shortcut shows while notifications are off is white on a dark rounded card, so it shows over a light wallpaper and the open shortcut menu. It was a pale ring with no background.
 
 ## 1.0.0-alpha1 - 2026-11-16

@@ -1,8 +1,8 @@
 import Foundation
 
 // Stand-ins for NativePHP host types, used only by bin/typecheck-ios. Signatures copied from
-// nativephp/mobile 4.7 resources/xcode/NativePHP/{Bridge/BridgeRouter,AppDelegate,DeepLinkRouter,DebugLogger,
-// NativeRender/NativeElementBridge,Bridge/PersistentPHPRuntime,AppUpdateManager,NativePHPApp}.swift.
+// nativephp/mobile 4.9 resources/xcode/NativePHP/{Bridge/BridgeRouter,AppDelegate,DeepLinkRouter,DebugLogger,
+// NativeRender/NativeElementBridge,NativePHPApp}.swift.
 // Keep them in sync when upgrading NativePHP; a real device build is the final check.
 
 protocol BridgeFunction {
@@ -42,30 +42,8 @@ final class NativeElementBridge {
     }
 }
 
-final class PersistentPHPRuntime {
-    static let shared = PersistentPHPRuntime()
-
-    private(set) var isBooted = false
-
-    func boot() -> Bool {
-        false
-    }
-
-    func artisan(command: String) -> String {
-        ""
-    }
-}
-
-class AppUpdateManager {
-    static let shared = AppUpdateManager()
-
-    func getAppPath() -> String {
-        ""
-    }
-}
-
 struct NativePHPApp {
-    static func getRuntimeMode() -> String {
-        "persistent"
+    static func runArtisan(_ command: String, timeout: TimeInterval = 30) -> String? {
+        nil
     }
 }

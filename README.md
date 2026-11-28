@@ -9,12 +9,12 @@ App Shortcuts lets people open a screen of your NativePHP Mobile app, or run a P
 
 A shortcut that opens a screen goes through NativePHP's deep-link path, so route middleware such as [`firstlightui/app-guard`](https://github.com/firstlightui/app-guard)'s `app-lock` runs first. Free and MIT licensed.
 
-Composer package `firstlightui/app-shortcuts`, PHP namespace `FirstlightUI\AppShortcuts`, Kotlin package `dev.firstlightui.plugins.app_shortcuts`. Requires PHP 8.4 or later, `nativephp/mobile` ^4.7 (for Home Screen quick actions on iOS), Android 8 (API 26) or later and iOS 18 or later.
+Composer package `firstlightui/app-shortcuts`, PHP namespace `FirstlightUI\AppShortcuts`, Kotlin package `dev.firstlightui.plugins.app_shortcuts`. Requires PHP 8.4 or later, `nativephp/mobile` ^4.9 (for running PHP without a screen), Android 8 (API 26) or later and iOS 18 or later.
 
 ## What this does not do
 
 - **Android voice.** Gemini replaced Google Assistant on Android phones in 2026, and its successor for app actions, AppFunctions, is not open to apps yet. Don't promise Android voice support in your app's copy.
-- **Always run an action straight away.** When PHP can't start in the background, such as in a debug build on iOS or just after an over-the-air update, the action is queued and runs the next time the app opens. See [Actions](#actions).
+- **Always run an action straight away.** When PHP can't start in the background, such as in an app using NativePHP's classic runtime mode, the action is queued and runs the next time the app opens. See [Actions](#actions).
 - **Parameters filled in by Siri.** Route parameters are fixed in config or when you push the shortcut, and actions take none.
 
 ## Install
@@ -98,7 +98,7 @@ When the class runs:
 
 | Where it was used | iOS | Android |
 |---|---|---|
-| Siri, Spotlight, the Shortcuts app, the Action button | The class runs straight away and Siri says its reply. The app stays out of sight, even when it was closed: iOS starts it in the background and the plugin boots PHP there, in about two seconds. | No equivalent. |
+| Siri, Spotlight, the Shortcuts app, the Action button | The class runs straight away and Siri says its reply. The app stays out of sight, even when it was closed: iOS starts it in the background and NativePHP boots PHP there, in about two seconds, or about four the first time after an install or update, while it unpacks the app. | No equivalent. |
 | The long-press menu | The app opens and the class runs on the screen it shows. | The class runs straight away in the background, whether or not the app was running, and its reply shows as a toast. |
 
 On Android 13 and later, a toast from an app with no window on screen shows only if the app may post notifications, so the plugin declares `POST_NOTIFICATIONS`. The first action anyone runs asks for it, once, and the action runs while the prompt is up. Whenever notifications are off, the long-press menu shows a spinner until the reply is ready, so the toast still shows. An app that asks for notifications itself, for push, is never asked again.
@@ -107,7 +107,6 @@ PHP is the app's own, and boots once. If the app opens while an action is bootin
 
 The action is queued instead, and runs on the first screen of the next launch, when PHP can't start in the background:
 
-- On iOS, until the app has opened once after it is installed or updated over the air, since unpacking its Laravel bundle needs setup NativePHP keeps private, and in a build whose `NATIVEPHP_APP_VERSION` is unset or `DEBUG`, which unpacks the bundle at every launch.
 - In an app using NativePHP's classic runtime mode.
 - When PHP fails to boot, or the app takes more than about 10 seconds to boot it. On Android the app then opens to run it.
 
