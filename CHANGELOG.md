@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.0 - 2026-11-29
 
 - Requires `nativephp/mobile` ^4.9. Actions now boot and run PHP through NativePHP's own `runArtisan()` for work without a screen, on both platforms, instead of the plugin's copy of that boot.
 - iOS: an action runs straight away on a fresh install that has never been opened, after an over-the-air update and in a debug build, instead of being queued until the app opens.

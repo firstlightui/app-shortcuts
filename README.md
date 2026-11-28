@@ -15,12 +15,13 @@ Composer package `firstlightui/app-shortcuts`, PHP namespace `FirstlightUI\AppSh
 
 - **Android voice.** Gemini replaced Google Assistant on Android phones in 2026, and its successor for app actions, AppFunctions, is not open to apps yet. Don't promise Android voice support in your app's copy.
 - **Always run an action straight away.** When PHP can't start in the background, such as in an app using NativePHP's classic runtime mode, the action is queued and runs the next time the app opens. See [Actions](#actions).
+- **Handle a tap made just before the app opens, as usual, on Android.** If someone opens the app within about half a second of tapping a shortcut while the app was closed, Android never starts the shortcut. The plugin picks the tap up when the app's first screen loads. An action then runs inside the app with no toast, though `ActionRan` still lets the screen refresh. A shortcut to a route is dropped, and the app opens on its start screen.
 - **Parameters filled in by Siri.** Route parameters are fixed in config or when you push the shortcut, and actions take none.
 
 ## Install
 
 ```bash
-composer require "firstlightui/app-shortcuts:^1.0@alpha"
+composer require firstlightui/app-shortcuts
 php artisan native:plugin:register firstlightui/app-shortcuts
 php artisan vendor:publish --tag=app-shortcuts-config
 ```
