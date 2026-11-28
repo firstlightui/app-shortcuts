@@ -106,7 +106,6 @@ final class AndroidShortcuts
             ."\n            android:exported=\"false\""
             ."\n            android:taskAffinity=\"\""
             ."\n            android:excludeFromRecents=\"true\""
-            ."\n            android:noHistory=\"true\""
             ."\n            android:theme=\"@android:style/Theme.Translucent.NoTitleBar\" />"
             ."\n        ".self::MARKER;
 

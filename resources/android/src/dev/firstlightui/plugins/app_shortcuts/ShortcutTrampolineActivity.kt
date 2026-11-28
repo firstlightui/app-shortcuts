@@ -2,7 +2,9 @@ package dev.firstlightui.plugins.app_shortcuts
 
 import android.Manifest
 import android.app.Activity
+import android.app.ActivityManager
 import android.app.NotificationManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
@@ -12,6 +14,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import android.view.ContextThemeWrapper
 import android.view.Gravity
 import android.widget.FrameLayout
@@ -38,12 +41,23 @@ import java.util.UUID
  * destroy the running activity and the screens PHP is drawing. This activity has its own task, so only
  * that task is cleared; CLEAR_TOP with SINGLE_TOP then delivers the link to a running MainActivity
  * through onNewIntent, and a cold start goes through onCreate as for any deep link.
+ *
+ * Android creates an activity only once its process has started, and only if its task is still in
+ * front then. Opening the app in that moment, about half a second on a cold start, leaves this
+ * activity stranded, never created, in a task behind MainActivity. So it has no noHistory, which would
+ * destroy it there, and adoptStranded() takes the tap over when the app's first screen mounts.
  */
 class ShortcutTrampolineActivity : Activity() {
     private var run: PendingRun? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // adoptStranded() took this task's tap over before Android got round to creating this.
+        if (!claim(taskId)) {
+            finish()
+            return
+        }
 
         if (savedInstanceState != null) {
             // Recreated: take over the run this activity started. Gone once its reply has shown.
@@ -182,16 +196,64 @@ class ShortcutTrampolineActivity : Activity() {
         var outcome: ShortcutActions.Outcome? = null
     }
 
-    private companion object {
-        const val NOTIFICATIONS_REQUEST = 1
-        const val RUN_KEY = "app_shortcuts_run"
-        const val PREFERENCES = "firstlight_app_shortcuts_trampoline"
-        const val ASKED_KEY = "asked_notifications"
+    companion object {
+        private const val TAG = "AppShortcuts"
+        private const val NOTIFICATIONS_REQUEST = 1
+        private const val RUN_KEY = "app_shortcuts_run"
+        private const val PREFERENCES = "firstlight_app_shortcuts_trampoline"
+        private const val ASKED_KEY = "asked_notifications"
 
         /** Runs whose reply hasn't shown yet, by token. */
-        val runs = HashMap<String, PendingRun>()
+        private val runs = HashMap<String, PendingRun>()
 
-        fun start(context: Context, pending: PendingRun, action: String) {
+        /** Tasks whose trampoline was created, and stranded tasks adoptStranded() took over. */
+        private val created = HashSet<Int>()
+        private val adopted = HashSet<Int>()
+
+        /** True when the trampoline in this task may handle its tap: adoptStranded() hasn't. */
+        @Synchronized
+        private fun claim(task: Int): Boolean {
+            if (task in adopted) {
+                return false
+            }
+
+            created.add(task)
+
+            return true
+        }
+
+        /** True when adoptStranded() may take this task's tap: its trampoline was never created. */
+        @Synchronized
+        private fun adopt(task: Int): Boolean = task !in created && adopted.add(task)
+
+        /**
+         * Takes over each tap whose trampoline is stranded in a task behind the app, and removes the
+         * task. An action is queued, for the caller to take with the queue. A route is dropped: the
+         * person opened the app on its start screen instead. Call from the app's activity, on any thread.
+         */
+        fun adoptStranded(activity: Activity) {
+            val trampoline = ComponentName(activity, ShortcutTrampolineActivity::class.java)
+            val tasks = activity.getSystemService(ActivityManager::class.java)?.appTasks ?: return
+
+            for (task in tasks) {
+                val info = runCatching { task.taskInfo }.getOrNull() ?: continue
+
+                if (info.baseIntent.component != trampoline || !adopt(info.taskId)) {
+                    continue
+                }
+
+                val action = ShortcutLinks.actionId(info.baseIntent.data)
+
+                if (action != null) {
+                    ShortcutActions.enqueue(activity, action)
+                }
+
+                Log.i(TAG, "Took over a shortcut tap stranded behind the app: ${action ?: "a route, dropped"}")
+                runCatching { task.finishAndRemoveTask() }
+            }
+        }
+
+        private fun start(context: Context, pending: PendingRun, action: String) {
             val id = ShortcutActions.enqueue(context, action)
             val main = Handler(Looper.getMainLooper())
 
@@ -202,7 +264,7 @@ class ShortcutTrampolineActivity : Activity() {
             }, "app-shortcuts-action").start()
         }
 
-        fun finished(context: Context, pending: PendingRun, result: ShortcutActions.Outcome) {
+        private fun finished(context: Context, pending: PendingRun, result: ShortcutActions.Outcome) {
             pending.outcome = result
             val host = pending.host
 
@@ -217,7 +279,7 @@ class ShortcutTrampolineActivity : Activity() {
             }
         }
 
-        fun complete(context: Context, pending: PendingRun, result: ShortcutActions.Outcome) {
+        private fun complete(context: Context, pending: PendingRun, result: ShortcutActions.Outcome) {
             runs.remove(pending.token)
 
             when (result) {
