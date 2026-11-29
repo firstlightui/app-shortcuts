@@ -14,7 +14,7 @@ Composer package `firstlightui/app-shortcuts`, PHP namespace `FirstlightUI\AppSh
 ## What this does not do
 
 - **Android voice.** Gemini replaced Google Assistant on Android phones in 2026, and its successor for app actions, AppFunctions, is not open to apps yet. Don't promise Android voice support in your app's copy.
-- **Always run an action straight away.** When PHP can't start in the background, such as in an app using NativePHP's classic runtime mode, the action is queued and runs the next time the app opens. See [Actions](#actions).
+- **Always run an action straight away.** When PHP can't start in the background, such as in an app using NativePHP's classic runtime mode, the action is queued and runs the next time the app opens. See [Actions](https://github.com/firstlightui/app-shortcuts/blob/main/README.md#actions).
 - **Handle a tap made just before the app opens, as usual, on Android.** If someone opens the app within about half a second of tapping a shortcut while the app was closed, Android never starts the shortcut. The plugin picks the tap up when the app's first screen loads. An action then runs inside the app with no toast, though `ActionRan` still lets the screen refresh. A shortcut to a route is dropped, and the app opens on its start screen.
 - **Parameters filled in by Siri.** Route parameters are fixed in config or when you push the shortcut, and actions take none.
 
@@ -52,7 +52,7 @@ php artisan vendor:publish --tag=app-shortcuts-config
 | `title` | Shown in Spotlight, the Shortcuts app and the long-press menu. |
 | `short_title` | Optional. Shown when space is short. Defaults to `title`. |
 | `route`, `parameters` | The named route to open, and optional route parameters. Unknown routes fail the build. |
-| `action` | Instead of `route`: an invokable class to run. See [Actions](#actions). |
+| `action` | Instead of `route`: an invokable class to run. See [Actions](https://github.com/firstlightui/app-shortcuts/blob/main/README.md#actions). |
 | `reply` | Optional, actions only. What Siri says, or Android shows, when the class returns no text or the action is queued. |
 | `icon` | Optional SF Symbol for iOS. Android uses the app icon. |
 | `phrases` | Optional Siri phrases, each containing `${applicationName}` once. At most 10 shortcuts may have phrases. |
